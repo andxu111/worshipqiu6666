@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图表可视化网站 - 022340507 徐秋莲</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', 'SimHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            padding: 40px 0;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            padding: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            margin: 5px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+        
+        .tab-btn:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-2px);
+        }
+        
+        .tab-btn.active {
+            background: white;
+            color: #667eea;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        .chart-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            min-height: 500px;
+        }
+        
+        .chart-title {
+            font-size: 1.8rem;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .chart-description {
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        
+        .chart-controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .control-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+        
+        .control-btn:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+        }
+        
+        .control-btn.active {
+            background: #4a5bc0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        
+        .update-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .update-btn, .reset-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .reset-btn {
+            background: #ff6b6b;
+        }
+        
+        .update-btn:hover {
+            background: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+        
+        .reset-btn:hover {
+            background: #e74c3c;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+        
+        .chart-wrapper {
+            position: relative;
+            height: 400px;
+            margin: 0 auto;
+        }
+        
+        .footer {
+            text-align: center;
+            color: white;
+            padding: 20px;
+            margin-top: 40px;
+            opacity: 0.8;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .tab-btn {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+            }
+            
+            .chart-container {
+                padding: 20px;
+            }
+            
+            .chart-wrapper {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 图表样式美化练习题</h1>
+        </div>
+        
+        <div class="nav-tabs">
+            <button class="tab-btn active" data-chart="1">题目1: 可更改线型与颜色</button>
+            <button class="tab-btn" data-chart="2">题目2: 可更改填充区域和数据标记</button>
+            <button class="tab-btn" data-chart="3">题目3: 可更改颜色映射表</button>
+            <button class="tab-btn" data-chart="4">题目4: 可更改字体设置与数据标记属性</button>
+            <button class="tab-btn" data-chart="5">题目5: 可更改主题风格</button>
+        </div>
+        
+        <div class="chart-container">
+            <h2 class="chart-title" id="chartTitle">题目1: 可更改线型与颜色</h2>
+            <p class="chart-description" id="chartDescription">
+                展示2017年7月与2019年7月美元/人民币汇率走势对比，使用不同的线型和颜色进行区分。
+            </p>
+            <div class="chart-controls" id="chartControls">
+                <!-- 控制按钮将在这里动态生成 -->
+            </div>
+            <div class="update-controls">
+                <button class="update-btn" onclick="updateData()">🔄 更新数据</button>
+                <button class="reset-btn" onclick="resetData()">↩️ 重置数据</button>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="chartCanvas"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>© 2025 图表可视化网站 - 基于Chart.js构建</p>
+    </div>
+
+    <script>
+        // 图表数据配置
+        const chartConfigs = {
+            1: {
+                title: "题目1: 可更改线型与颜色",
+                description: "展示2017年7月与2019年7月美元/人民币汇率走势对比，使用不同的线型和颜色进行区分。",
+                type: 'line',
+                data: {
+                    labels: [3, 8, 13, 17, 25, 31],
+                    datasets: [
+                        {
+                            label: '2017年7月',
+                            data: [6.8007, 6.8060, 6.7835, 6.7700, 6.7511, 6.7265],
+                            borderColor: 'green',
+                            backgroundColor: 'rgba(0, 128, 0, 0.1)',
+                            borderDash: [5, 5],
+                            borderWidth: 1
+                        },
+                        {
+                            label: '2019年7月',
+                            data: [6.8640, 6.8881, 6.8662, 6.8827, 6.8737, 6.8841],
+                            borderColor: 'rgba(204, 51, 102, 1)',
+                            backgroundColor: 'rgba(204, 51, 102, 0.1)',
+                            borderDash: [10, 5],
+                            borderWidth: 3
+                        }
+                    ]
+                },
+                options: {
+                    plugins: { title: { display: true, text: '美元/人民币汇率走势' } },
+                    scales: {
+                        y: { title: { display: true, text: '汇率（美元/人民币）' } },
+                        x: { title: { display: true, text: '日期' } }
+                    }
+                },
+                controls: [
+                    { label: '实线', action: 'setLineStyle', value: 'solid', dataset: 0 },
+                    { label: '虚线', action: 'setLineStyle', value: 'dashed', dataset: 0 },
+                    { label: '点线', action: 'setLineStyle', value: 'dotted', dataset: 0 },
+                    { label: '红色', action: 'setColor', value: 'red', dataset: 0 },
+                    { label: '蓝色', action: 'setColor', value: 'blue', dataset: 0 },
+                    { label: '绿色', action: 'setColor', value: 'green', dataset: 0 }
+                ]
+            },
+            2: {
+                title: "题目2: 可更改填充区域和数据标记",
+                description: "展示产品A和产品C季度销售额对比，使用填充区域突出显示差异。",
+                type: 'line',
+                data: {
+                    labels: ['第1季度', '第2季度', '第3季度', '第4季度'],
+                    datasets: [
+                        {
+                            label: '产品A',
+                            data: [2144, 4617, 7674, 4409],
+                            borderColor: 'blue',
+                            backgroundColor: 'rgba(0, 0, 255, 0.3)',
+                            borderWidth: 2,
+                            pointRadius: 6,
+                            fill: true
+                        },
+                        {
+                            label: '产品C',
+                            data: [153, 1214, 2414, 680],
+                            borderColor: 'orange',
+                            backgroundColor: 'rgba(255, 165, 0, 0.3)',
+                            borderWidth: 2,
+                            pointRadius: 6,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    plugins: { title: { display: true, text: '产品销售额对比' } },
+                    scales: {
+                        y: { 
+                            beginAtZero: true,
+                            title: { display: true, text: '销售额（万元）' } 
+                        }
+                    }
+                },
+                controls: [
+                    { label: '填充区域', action: 'toggleFill', value: true, dataset: 'all' },
+                    { label: '无填充', action: 'toggleFill', value: false, dataset: 'all' },
+                    { label: '圆形标记', action: 'setPointStyle', value: 'circle', dataset: 'all' },
+                    { label: '方形标记', action: 'setPointStyle', value: 'rect', dataset: 'all' },
+                    { label: '三角形标记', action: 'setPointStyle', value: 'triangle', dataset: 'all' },
+                    { label: '大标记', action: 'setPointSize', value: 10, dataset: 'all' },
+                    { label: '小标记', action: 'setPointSize', value: 4, dataset: 'all' }
+                ]
+            },
+            3: {
+                title: "题目3: 可更改颜色映射表",
+                description: "使用Blues颜色映射表展示随机散点图的数据分布。",
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: '随机散点',
+                        data: Array.from({length: 50}, () => ({
+                            x: Math.random(),
+                            y: Math.random()
+                        })),
+                        backgroundColor: 'rgba(30, 144, 255, 0.6)',
+                        pointRadius: 8
+                    }]
+                },
+                options: {
+                    plugins: { title: { display: true, text: '随机散点分布图' } },
+                    scales: {
+                        x: { title: { display: true, text: 'X轴' } },
+                        y: { title: { display: true, text: 'Y轴' } }
+                    }
+                },
+                controls: [
+                    { label: '蓝色系', action: 'setColorScheme', value: 'blue', dataset: 0 },
+                    { label: '红色系', action: 'setColorScheme', value: 'red', dataset: 0 },
+                    { label: '绿色系', action: 'setColorScheme', value: 'green', dataset: 0 },
+                    { label: '大散点', action: 'setPointSize', value: 12, dataset: 0 },
+                    { label: '小散点', action: 'setPointSize', value: 5, dataset: 0 },
+                    { label: '重新生成', action: 'regenerateData', value: null, dataset: 0 }
+                ]
+            },
+            4: {
+                title: "题目4: 可更改字体设置与数据标记属性",
+                description: "展示未来15天温度走势，使用不同的标记和字体设置。",
+                type: 'line',
+                data: {
+                    labels: [4,5,6,7,8,9,10,11,12,13,14,15,16,17,18],
+                    datasets: [
+                        {
+                            label: '最高温度',
+                            data: [32, 33, 34, 34, 33, 34, 33, 32, 31, 30, 29, 30, 29, 26, 25],
+                            borderColor: 'red',
+                            backgroundColor: 'rgba(255, 0, 0, 0.1)',
+                            borderWidth: 2,
+                            pointStyle: 'triangle',
+                            pointRadius: 8
+                        },
+                        {
+                            label: '最低温度',
+                            data: [19, 19, 20, 22, 24, 22, 22, 22, 21, 20, 22, 16, 18, 17, 16],
+                            borderColor: 'orange',
+                            backgroundColor: 'rgba(255, 165, 0, 0.1)',
+                            borderWidth: 2,
+                            pointStyle: 'circle',
+                            pointRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    plugins: { title: { display: true, text: '温度走势图' } },
+                    scales: {
+                        y: { title: { display: true, text: '温度 (°C)' } },
+                        x: { title: { display: true, text: '日期' } }
+                    }
+                },
+                controls: [
+                    { label: '三角形标记', action: 'setPointStyle', value: 'triangle', dataset: 0 },
+                    { label: '圆形标记', action: 'setPointStyle', value: 'circle', dataset: 0 },
+                    { label: '方形标记', action: 'setPointStyle', value: 'rect', dataset: 0 },
+                    { label: '大字体', action: 'setFontSize', value: 'large', dataset: 'all' },
+                    { label: '小字体', action: 'setFontSize', value: 'small', dataset: 'all' },
+                    { label: '粗体', action: 'setFontWeight', value: 'bold', dataset: 'all' },
+                    { label: '正常字体', action: 'setFontWeight', value: 'normal', dataset: 'all' }
+                ]
+            },
+            5: {
+                title: "题目5: 可更改主题风格",
+                description: "使用ggplot主题风格展示y=x²函数的曲线图。",
+                type: 'line',
+                data: {
+                    labels: Array.from({length: 101}, (_, i) => -4 + i * 0.08),
+                    datasets: [{
+                        label: 'y = x²',
+                        data: Array.from({length: 101}, (_, i) => {
+                            const x = -4 + i * 0.08;
+                            return x * x;
+                        }),
+                        borderColor: '#2E86AB',
+                        backgroundColor: 'rgba(46, 134, 171, 0.1)',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    plugins: { title: { display: true, text: '二次函数曲线' } },
+                    scales: {
+                        y: { title: { display: true, text: 'Y轴' } },
+                        x: { title: { display: true, text: 'X轴' } }
+                    }
+                },
+                controls: [
+                    { label: 'ggplot风格', action: 'setTheme', value: 'ggplot', dataset: 0 },
+                    { label: '现代风格', action: 'setTheme', value: 'modern', dataset: 0 },
+                    { label: '简约风格', action: 'setTheme', value: 'minimal', dataset: 0 },
+                    { label: '深色背景', action: 'setBackground', value: 'dark', dataset: 0 },
+                    { label: '浅色背景', action: 'setBackground', value: 'light', dataset: 0 },
+                    { label: '填充曲线', action: 'toggleFill', value: true, dataset: 0 },
+                    { label: '不填充', action: 'toggleFill', value: false, dataset: 0 }
+                ]
+            }
+        };
+
+        let currentChart = null;
+        let currentChartId = 1;
+
+        // 创建控制按钮
+        function createControls(chartId) {
+            const controlsContainer = document.getElementById('chartControls');
+            controlsContainer.innerHTML = '';
+            
+            const config = chartConfigs[chartId];
+            if (config.controls) {
+                config.controls.forEach((control, index) => {
+                    const button = document.createElement('button');
+                    button.className = 'control-btn';
+                    button.textContent = control.label;
+                    button.setAttribute('data-action', control.action);
+                    button.setAttribute('data-value', control.value);
+                    button.setAttribute('data-dataset', control.dataset);
+                    button.addEventListener('click', handleControlClick);
+                    controlsContainer.appendChild(button);
+                });
+            }
+        }
+
+        // 处理控制按钮点击
+        function handleControlClick(event) {
+            const button = event.target;
+            const action = button.getAttribute('data-action');
+            const value = button.getAttribute('data-value');
+            const datasetIndex = button.getAttribute('data-dataset');
+            
+            // 移除其他按钮的active状态
+            document.querySelectorAll('.control-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            button.classList.add('active');
+            
+            applyChartModification(action, value, datasetIndex);
+        }
+
+        // 应用图表修改
+        function applyChartModification(action, value, datasetIndex) {
+            if (!currentChart) return;
+            
+            const datasets = datasetIndex === 'all' 
+                ? currentChart.data.datasets 
+                : [currentChart.data.datasets[datasetIndex]];
+            
+            datasets.forEach(dataset => {
+                switch(action) {
+                    case 'setLineStyle':
+                        if (value === 'solid') {
+                            dataset.borderDash = [];
+                        } else if (value === 'dashed') {
+                            dataset.borderDash = [10, 5];
+                        } else if (value === 'dotted') {
+                            dataset.borderDash = [2, 2];
+                        }
+                        break;
+                        
+                    case 'setColor':
+                        dataset.borderColor = value;
+                        dataset.backgroundColor = value === 'red' ? 'rgba(255, 0, 0, 0.1)' :
+                                                 value === 'blue' ? 'rgba(0, 0, 255, 0.1)' :
+                                                 value === 'green' ? 'rgba(0, 128, 0, 0.1)' :
+                                                 dataset.backgroundColor;
+                        break;
+                        
+                    case 'toggleFill':
+                        dataset.fill = value;
+                        // 为填充区域设置适当的背景色
+                        if (value === true) {
+                            if (currentChartId === 5) {
+                                // 题目5：二次函数曲线 - 设置到零轴的填充
+                                dataset.fill = '+1'; // 填充到零轴
+                                if (dataset.borderColor === '#2E86AB') {
+                                    dataset.backgroundColor = 'rgba(46, 134, 171, 0.5)';
+                                } else if (dataset.borderColor === '#FF6B6B') {
+                                    dataset.backgroundColor = 'rgba(255, 107, 107, 0.5)';
+                                } else if (dataset.borderColor === '#333') {
+                                    dataset.backgroundColor = 'rgba(51, 51, 51, 0.5)';
+                                } else {
+                                    // 默认颜色
+                                    dataset.backgroundColor = 'rgba(46, 134, 171, 0.5)';
+                                }
+                            } else {
+                                // 其他图表：基于当前边框色设置填充色
+                                if (dataset.borderColor.includes('rgb')) {
+                                    dataset.backgroundColor = dataset.borderColor.replace(')', ', 0.5)').replace('rgb', 'rgba');
+                                } else {
+                                    // 对于颜色名称，设置默认透明度
+                                    dataset.backgroundColor = dataset.borderColor === 'red' ? 'rgba(255, 0, 0, 0.5)' :
+                                                              dataset.borderColor === 'blue' ? 'rgba(0, 0, 255, 0.5)' :
+                                                              dataset.borderColor === 'green' ? 'rgba(0, 128, 0, 0.5)' :
+                                                              dataset.borderColor === 'orange' ? 'rgba(255, 165, 0, 0.5)' :
+                                                              'rgba(0, 0, 0, 0.5)';
+                                }
+                            }
+                        } else {
+                            // 关闭填充时
+                            if (currentChartId === 5) {
+                                // 题目5：恢复到原始设置
+                                dataset.fill = false;
+                                dataset.backgroundColor = 'transparent';
+                            } else if (currentChartId === 2) {
+                                // 题目2保持原有填充透明度
+                                dataset.backgroundColor = dataset.borderColor === 'blue' ? 'rgba(0, 0, 255, 0.1)' :
+                                                          'rgba(255, 165, 0, 0.1)';
+                            } else {
+                                dataset.backgroundColor = 'transparent';
+                            }
+                        }
+                        break;
+                        
+                    case 'setPointStyle':
+                        dataset.pointStyle = value;
+                        break;
+                        
+                    case 'setPointSize':
+                        dataset.pointRadius = value;
+                        break;
+                        
+                    case 'setColorScheme':
+                        dataset.backgroundColor = value === 'red' ? 'rgba(255, 0, 0, 0.6)' :
+                                                 value === 'blue' ? 'rgba(30, 144, 255, 0.6)' :
+                                                 value === 'green' ? 'rgba(0, 128, 0, 0.6)' :
+                                                 dataset.backgroundColor;
+                        break;
+                        
+                    case 'regenerateData':
+                        if (currentChartId === 3) {
+                            dataset.data = Array.from({length: 50}, () => ({
+                                x: Math.random(),
+                                y: Math.random()
+                            }));
+                        }
+                        break;
+                        
+                    case 'setFontSize':
+                        if (value === 'large') {
+                            currentChart.options.plugins.title.font.size = 18;
+                            currentChart.options.scales.x.title.font.size = 14;
+                            currentChart.options.scales.y.title.font.size = 14;
+                        } else {
+                            currentChart.options.plugins.title.font.size = 14;
+                            currentChart.options.scales.x.title.font.size = 12;
+                            currentChart.options.scales.y.title.font.size = 12;
+                        }
+                        break;
+                        
+                    case 'setFontWeight':
+                        currentChart.options.plugins.title.font.weight = value;
+                        currentChart.options.scales.x.title.font.weight = value;
+                        currentChart.options.scales.y.title.font.weight = value;
+                        break;
+                        
+                    case 'setTheme':
+                        if (value === 'ggplot') {
+                            // ggplot风格：蓝色主题，网格线
+                            dataset.borderColor = '#2E86AB';
+                            dataset.backgroundColor = 'rgba(46, 134, 171, 0.1)';
+                            currentChart.options.scales.x.grid = { color: 'rgba(200, 200, 200, 0.3)' };
+                            currentChart.options.scales.y.grid = { color: 'rgba(200, 200, 200, 0.3)' };
+                            currentChart.options.plugins.title.color = '#333';
+                        } else if (value === 'modern') {
+                            // 现代风格：渐变色，圆角
+                            dataset.borderColor = '#FF6B6B';
+                            dataset.backgroundColor = 'rgba(255, 107, 107, 0.1)';
+                            currentChart.options.scales.x.grid = { color: 'rgba(150, 150, 150, 0.2)' };
+                            currentChart.options.scales.y.grid = { color: 'rgba(150, 150, 150, 0.2)' };
+                            currentChart.options.plugins.title.color = '#FF6B6B';
+                            dataset.borderWidth = 3;
+                        } else if (value === 'minimal') {
+                            // 简约风格：黑白灰，细线条
+                            dataset.borderColor = '#333';
+                            dataset.backgroundColor = 'rgba(51, 51, 51, 0.1)';
+                            currentChart.options.scales.x.grid = { color: 'rgba(100, 100, 100, 0.1)' };
+                            currentChart.options.scales.y.grid = { color: 'rgba(100, 100, 100, 0.1)' };
+                            currentChart.options.plugins.title.color = '#333';
+                            dataset.borderWidth = 1;
+                            currentChart.options.plugins.title.font.weight = 'normal';
+                        }
+                        break;
+                        
+                    case 'setBackground':
+                        if (value === 'dark') {
+                            currentChart.options.plugins.title.color = '#fff';
+                            currentChart.options.scales.x.ticks.color = '#fff';
+                            currentChart.options.scales.y.ticks.color = '#fff';
+                        } else {
+                            currentChart.options.plugins.title.color = '#333';
+                            currentChart.options.scales.x.ticks.color = '#666';
+                            currentChart.options.scales.y.ticks.color = '#666';
+                        }
+                        break;
+                }
+            });
+            
+            currentChart.update();
+        }
+
+        // 初始化图表
+        function initChart() {
+            const ctx = document.getElementById('chartCanvas').getContext('2d');
+            const config = chartConfigs[1];
+            
+            currentChart = new Chart(ctx, {
+                type: config.type,
+                data: JSON.parse(JSON.stringify(config.data)), // 深拷贝数据
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            font: {
+                                size: 14,
+                                weight: 'bold'
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                font: {
+                                    size: 12,
+                                    weight: 'normal'
+                                }
+                            },
+                            ticks: {
+                                color: '#666'
+                            }
+                        },
+                        y: {
+                            title: {
+                                font: {
+                                    size: 12,
+                                    weight: 'normal'
+                                }
+                            },
+                            ticks: {
+                                color: '#666'
+                            }
+                        }
+                    },
+                    ...config.options
+                }
+            });
+            
+            createControls(1);
+        }
+
+        // 切换图表
+        function switchChart(chartId) {
+            if (currentChart) {
+                currentChart.destroy();
+            }
+            
+            currentChartId = chartId;
+            const config = chartConfigs[chartId];
+            document.getElementById('chartTitle').textContent = config.title;
+            document.getElementById('chartDescription').textContent = config.description;
+            
+            const ctx = document.getElementById('chartCanvas').getContext('2d');
+            currentChart = new Chart(ctx, {
+                type: config.type,
+                data: JSON.parse(JSON.stringify(config.data)), // 深拷贝数据
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            font: {
+                                size: 14,
+                                weight: 'bold'
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                font: {
+                                    size: 12,
+                                    weight: 'normal'
+                                }
+                            },
+                            ticks: {
+                                color: '#666'
+                            }
+                        },
+                        y: {
+                            title: {
+                                font: {
+                                    size: 12,
+                                    weight: 'normal'
+                                }
+                            },
+                            ticks: {
+                                color: '#666'
+                            }
+                        }
+                    },
+                    ...config.options
+                }
+            });
+            
+            createControls(chartId);
+        }
+
+        // 更新数据函数
+        function updateData() {
+            if (!currentChart) return;
+            
+            const config = chartConfigs[currentChartId];
+            
+            // 根据当前图表类型生成新的随机数据
+            if (currentChartId === 1) {
+                // 题目1：汇率数据
+                const newData2017 = config.data.datasets[0].data.map(value => 
+                    value + (Math.random() - 0.5) * 0.2
+                );
+                const newData2019 = config.data.datasets[1].data.map(value => 
+                    value + (Math.random() - 0.5) * 0.2
+                );
+                
+                currentChart.data.datasets[0].data = newData2017;
+                currentChart.data.datasets[1].data = newData2019;
+                
+            } else if (currentChartId === 2) {
+                // 题目2：产品销售额
+                const newDataA = config.data.datasets[0].data.map(value => 
+                    Math.max(0, value + (Math.random() - 0.3) * 1000)
+                );
+                const newDataC = config.data.datasets[1].data.map(value => 
+                    Math.max(0, value + (Math.random() - 0.3) * 500)
+                );
+                
+                currentChart.data.datasets[0].data = newDataA;
+                currentChart.data.datasets[1].data = newDataC;
+                
+            } else if (currentChartId === 3) {
+                // 题目3：散点图
+                currentChart.data.datasets[0].data = Array.from({length: 50}, () => ({
+                    x: Math.random(),
+                    y: Math.random()
+                }));
+                
+            } else if (currentChartId === 4) {
+                // 题目4：温度数据
+                const newMaxTemp = config.data.datasets[0].data.map(value => 
+                    Math.max(15, Math.min(40, value + (Math.random() - 0.5) * 3))
+                );
+                const newMinTemp = config.data.datasets[1].data.map(value => 
+                    Math.max(10, Math.min(35, value + (Math.random() - 0.5) * 3))
+                );
+                
+                currentChart.data.datasets[0].data = newMaxTemp;
+                currentChart.data.datasets[1].data = newMinTemp;
+                
+            } else if (currentChartId === 5) {
+                // 题目5：二次函数曲线 - 改变系数
+                const a = 0.5 + Math.random() * 2;
+                const b = -2 + Math.random() * 4;
+                const c = -1 + Math.random() * 2;
+                
+                currentChart.data.datasets[0].data = currentChart.data.labels.map(x => 
+                    a * x * x + b * x + c
+                );
+                currentChart.data.datasets[0].label = `y = ${a.toFixed(2)}x² + ${b.toFixed(2)}x + ${c.toFixed(2)}`;
+            }
+            
+            currentChart.update();
+            
+            // 显示更新提示
+            showToast('数据已更新！');
+        }
+        
+        // 重置数据函数
+        function resetData() {
+            if (!currentChart) return;
+            
+            const config = chartConfigs[currentChartId];
+            
+            // 使用深拷贝重置数据
+            currentChart.data = JSON.parse(JSON.stringify(config.data));
+            
+            // 重置图表选项
+            const options = JSON.parse(JSON.stringify(config.options));
+            currentChart.options = {
+                ...currentChart.options,
+                ...options
+            };
+            
+            currentChart.update();
+            
+            // 重置控制按钮状态
+            document.querySelectorAll('.control-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            showToast('数据已重置！');
+        }
+        
+        // 显示提示消息
+        function showToast(message) {
+            // 移除现有的提示
+            const existingToast = document.querySelector('.toast-message');
+            if (existingToast) {
+                existingToast.remove();
+            }
+            
+            // 创建新提示
+            const toast = document.createElement('div');
+            toast.className = 'toast-message';
+            toast.textContent = message;
+            toast.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: #28a745;
+                color: white;
+                padding: 12px 20px;
+                border-radius: 5px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+                z-index: 1000;
+                animation: slideIn 0.3s ease;
+            `;
+            
+            document.body.appendChild(toast);
+            
+            // 3秒后自动移除
+            setTimeout(() => {
+                toast.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+        
+        // 添加CSS动画
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOut {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // 事件监听
+        document.addEventListener('DOMContentLoaded', function() {
+            initChart();
+            
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    switchChart(this.getAttribute('data-chart'));
+                });
+            });
+        });
+    </script>
+</body>
+</html>

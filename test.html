@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>测试图表</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <h1>简单图表测试</h1>
+    <canvas id="testChart" width="400" height="200"></canvas>
+    
+    <script>
+        const ctx = document.getElementById('testChart').getContext('2d');
+        const chart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['1月', '2月', '3月', '4月', '5月'],
+                datasets: [{
+                    label: '测试数据',
+                    data: [10, 20, 15, 25, 30],
+                    borderColor: 'blue',
+                    backgroundColor: 'rgba(0, 0, 255, 0.1)',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: false
+            }
+        });
+        
+        console.log('图表创建成功');
+    </script>
+</body>
+</html>
